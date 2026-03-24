@@ -1,0 +1,14 @@
+{
+  "name": "CAT – Community Academic Tool",
+  "short_name": "CAT",
+  "description": "Connecting parents, teachers and students at Kampala Junior Academy",
+  "theme_color": "#00113a",
+  "background_color": "#f8f9fa",
+  "display": "standalone",
+  "orientation": "portrait",
+  "scope": "/",
+  "start_url": "/",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

@@ -1,0 +1,44 @@
+# WhatsApp Bot API Specification — CAT (Community Academic Tool)
+
+## 1. Overview
+The CAT WhatsApp Bot acts as a bridge between the school's internal management system and parents' mobile devices. It supports one-way notifications (grades, fees, announcements) and two-way messaging (teacher-parent chats, attendance acknowledgments).
+
+## 2. Infrastructure Requirements
+*   **Provider:** Twilio WhatsApp Business API or Meta WhatsApp Cloud API.
+*   **Webhook URL:** `https://api.school-domain.edu/v1/webhooks/whatsapp`
+*   **Authentication:** HMAC signature validation for incoming requests.
+
+## 3. Webhook Logic (Incoming from Parent)
+When a parent replies to a bot message, the payload should be routed as follows:
+
+| Pattern | Logic | Destination |
+| :--- | :--- | :--- |
+| Any text | Lookup parent phone number -> Find active student(s) -> Identify primary teacher | **Teacher Inbox** (Flagged as 'Via WhatsApp') |
+| "YES" (re: Attendance) | Update `attendance_log` for current date -> `status: acknowledged` | **Admin/Teacher Dashboard** |
+
+## 4. API Endpoints (Outgoing to Parent)
+
+### POST `/v1/notifications/send`
+**Payload:**
+```json
+{
+  "to": "+233XXXXXXX",
+  "type": "template",
+  "template_name": "attendance_alert",
+  "placeholders": {
+    "student_name": "Kofi",
+    "status": "absent"
+  }
+}
+```
+
+## 5. Message Templates (Approval Required)
+1.  **Attendance:** "{{1}} was marked {{2}} today. Reply to acknowledge."
+2.  **New Message:** "You have a new message from {{1}} regarding {{2}}."
+3.  **Grade Alert:** "{{1}}'s {{2}} grade is now available on CAT. [Link]"
+4.  **Fee Reminder:** "School fees of {{1}} due by {{2}}. View on CAT. [Link]"
+
+## 6. Implementation Notes for Claude
+*   Use the `WhatsApp Bot Simulator` screen as a reference for the message bubble styling.
+*   Ensure the `Teacher Inbox` UI displays a WhatsApp icon next to messages received via this API.
+*   The `Parent Dashboard` should fetch notification history from the `notifications_log` table.
